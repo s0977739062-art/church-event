@@ -20,6 +20,7 @@ const topDynamicBtn = document.getElementById('topDynamicBtn');
 const topBtnIcon = document.getElementById('topBtnIcon');
 const topBtnLabel = document.getElementById('topBtnLabel');
 const logoutBtn = document.getElementById('logoutBtn');
+const weeklySyncBtn = document.getElementById('weeklySyncBtn');
 
 const eventModalEl = document.getElementById('eventModal');
 const eventModal = new bootstrap.Modal(eventModalEl);
@@ -99,6 +100,25 @@ function convertDriveUrl(url) {
   return url;
 }
 
+function escapeHtml(value) {
+  return String(value || '').replace(/[&<>"']/g, (character) => ({
+    '&': '&amp;',
+    '<': '&lt;',
+    '>': '&gt;',
+    '"': '&quot;',
+    "'": '&#39;'
+  }[character]));
+}
+
+function safeHttpUrl(value) {
+  try {
+    const url = new URL(value, window.location.href);
+    return url.protocol === 'http:' || url.protocol === 'https:' ? url.href : '';
+  } catch {
+    return '';
+  }
+}
+
 function updateTopNavUI() {
   if (isAdmin) {
     document.body.classList.add("is-admin");
@@ -130,6 +150,36 @@ logoutBtn.addEventListener("click", () => {
   showToast("已安全登出同工後台");
   if (window.location.search || window.location.hash) {
     window.history.replaceState({}, document.title, window.location.pathname);
+  }
+});
+
+weeklySyncBtn.addEventListener("click", async () => {
+  if (!isAdmin || weeklySyncBtn.disabled) return;
+
+  weeklySyncBtn.disabled = true;
+  weeklySyncBtn.querySelector("span").textContent = "同步中...";
+
+  try {
+    const response = await fetch(GAS_API_URL, {
+      method: "POST",
+      mode: "cors",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({ action: "syncWeekly" })
+    });
+    const result = await response.json();
+
+    if (!response.ok || result.result === "error") {
+      throw new Error(result.message || "週報同步失敗");
+    }
+
+    await loadEventsFromSheet();
+    showToast(`週報同步完成，新增 ${result.added} 筆活動`);
+  } catch (error) {
+    console.error("週報同步失敗：", error);
+    alert(`週報同步失敗：${error.message}`);
+  } finally {
+    weeklySyncBtn.disabled = false;
+    weeklySyncBtn.querySelector("span").textContent = "同步週報";
   }
 });
 
@@ -402,7 +452,11 @@ function renderEvents() {
     let badgeClass = 'bg-light text-dark border';
     if (event.status === '報名中' || event.status === '訂便當') badgeClass = 'bg-dark text-white';
 
-    const imageUrl = convertDriveUrl(event.image);
+    const imageUrl = escapeHtml(safeHttpUrl(convertDriveUrl(event.image)));
+    const title = escapeHtml(event.title);
+    const displayDate = escapeHtml(event.displayDate);
+    const status = escapeHtml(event.status);
+    const link = escapeHtml(safeHttpUrl(event.link) || '#');
 
     return `
     <div class="col-md-4">
@@ -414,19 +468,19 @@ function renderEvents() {
           <button class="btn-action-pill btn-action-delete btn-delete" data-idx="${index}">🗑️ 刪除</button>
         </div>
 
-        <img src="${imageUrl}" class="card-img-top card-cover-img" alt="${event.title}">
+        <img src="${imageUrl}" class="card-img-top card-cover-img" alt="${title}">
         <div class="card-body p-4 d-flex flex-column">
           <div class="mb-2">
             <span class="text-muted fw-semibold small">
-              <i class="bi bi-calendar3 me-1"></i> ${event.displayDate}
+              <i class="bi bi-calendar3 me-1"></i> ${displayDate}
             </span>
           </div>
           
-          <h5 class="fw-bold mb-3">${event.title}</h5>
+          <h5 class="fw-bold mb-3">${title}</h5>
           
           <div class="mt-auto d-flex justify-content-between align-items-center">
-            <span class="badge ${badgeClass} px-2 py-1 rounded-pill">${event.status}</span>
-            <a href="${event.link}" target="_blank" class="text-dark text-decoration-none fw-bold small">
+            <span class="badge ${badgeClass} px-2 py-1 rounded-pill">${status}</span>
+            <a href="${link}" target="_blank" rel="noopener noreferrer" class="text-dark text-decoration-none fw-bold small">
               立即報名 <i class="bi bi-arrow-right-short fs-5 align-middle"></i>
             </a>
           </div>

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>近期活動 - 質感簡約風</title>
+  <title>高雄錫安堂．精彩活動</title>
   <link rel="icon" href="photo/73e967f4-8c44-46c1-b7a2-80f47c5ccd39.png?v=2" type="image/png">
   
   <!-- Bootstrap 5 CSS -->
@@ -61,6 +61,12 @@
     body.is-admin .btn-top-action:hover {
       background-color: #3f3f46;
       border-color: #3f3f46;
+    }
+    .btn-weekly-sync {
+      display: none;
+    }
+    body.is-admin .btn-weekly-sync {
+      display: inline-flex;
     }
 
     /* 登出小按鈕 */
@@ -184,6 +190,11 @@
           <i id="topBtnIcon" class="bi bi-house-door"></i>
           <span id="topBtnLabel">回主頁</span>
         </a>
+
+        <button id="weeklySyncBtn" class="btn-top-action btn-weekly-sync" type="button" title="從最新週報擷取活動">
+          <i class="bi bi-arrow-repeat"></i>
+          <span>同步週報</span>
+        </button>
 
         <button id="logoutBtn" class="btn-logout" title="登出同工後台">
           <i class="bi bi-box-arrow-right"></i>
