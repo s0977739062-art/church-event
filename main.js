@@ -22,6 +22,21 @@ const topBtnLabel = document.getElementById('topBtnLabel');
 const logoutBtn = document.getElementById('logoutBtn');
 const weeklySyncBtn = document.getElementById('weeklySyncBtn');
 
+const lifeLectureModalEl = document.getElementById('lifeLectureModal');
+const lifeLectureModal = lifeLectureModalEl ? new bootstrap.Modal(lifeLectureModalEl) : null;
+const lifeLectureBanner = document.getElementById('lifeLectureBanner');
+
+if (lifeLectureBanner && lifeLectureModal) {
+  lifeLectureBanner.addEventListener('click', () => lifeLectureModal.show());
+}
+
+if (lifeLectureModal && sessionStorage.getItem('lifeLectureIntroSeen') !== 'true') {
+  setTimeout(() => {
+    lifeLectureModal.show();
+    sessionStorage.setItem('lifeLectureIntroSeen', 'true');
+  }, 500);
+}
+
 const eventModalEl = document.getElementById('eventModal');
 const eventModal = new bootstrap.Modal(eventModalEl);
 const eventForm = document.getElementById('eventForm');

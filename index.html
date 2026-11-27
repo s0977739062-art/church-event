@@ -175,6 +175,200 @@
     input[type="date"].form-control {
       cursor: pointer;
     }
+
+    /* 十二月人生講座：以 CSS 重做主視覺，不直接使用參考海報圖片 */
+    .life-lecture-banner {
+      position: relative;
+      width: 100%;
+      min-height: 150px;
+      margin-bottom: 24px;
+      overflow: hidden;
+      border: 1px solid rgba(74, 82, 91, 0.12);
+      border-radius: 18px;
+      background:
+        radial-gradient(circle at 85% 25%, rgba(233, 179, 140, 0.46) 0 48px, transparent 49px),
+        linear-gradient(135deg, #fffaf5 0%, #f6faf9 58%, #edf3f4 100%);
+      box-shadow: 0 10px 30px rgba(43, 57, 69, 0.09);
+      cursor: pointer;
+      text-align: left;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .life-lecture-banner:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 14px 34px rgba(43, 57, 69, 0.14);
+    }
+    .life-lecture-banner::after {
+      content: "";
+      position: absolute;
+      right: -38px;
+      bottom: -55px;
+      width: 180px;
+      height: 125px;
+      border: 2px solid rgba(75, 105, 115, 0.22);
+      border-radius: 50%;
+      transform: rotate(-18deg);
+      box-shadow: 18px -12px 0 -16px rgba(209, 146, 105, 0.7);
+    }
+    .lecture-banner-inner {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      align-items: center;
+      min-height: 150px;
+      padding: 22px 28px;
+    }
+    .lecture-kicker {
+      color: #ba7754;
+      font-size: 0.76rem;
+      font-weight: 800;
+      letter-spacing: 0.28em;
+      margin-bottom: 5px;
+    }
+    .lecture-banner-title {
+      color: #45464a;
+      font-family: Georgia, "Noto Serif TC", serif;
+      font-size: clamp(1.8rem, 4vw, 3rem);
+      line-height: 1;
+      margin: 0 0 8px;
+      letter-spacing: 0.08em;
+    }
+    .lecture-banner-copy {
+      color: #697277;
+      font-size: 0.95rem;
+      margin: 0;
+    }
+    .lecture-banner-arrow {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 42px;
+      height: 42px;
+      margin-left: auto;
+      border: 1px solid #d8b09b;
+      border-radius: 50%;
+      color: #a66a4e;
+      background: rgba(255, 255, 255, 0.74);
+      font-size: 1.15rem;
+    }
+
+    .lecture-modal-dialog {
+      max-width: min(92vw, 560px);
+    }
+    .life-lecture-modal {
+      position: relative;
+      overflow: hidden;
+      border: 0;
+      border-radius: 22px;
+      background: #fbfaf7;
+    }
+    .life-lecture-modal::before {
+      content: "";
+      position: absolute;
+      top: -70px;
+      right: -50px;
+      width: 170px;
+      height: 170px;
+      border-radius: 50%;
+      background: rgba(233, 178, 143, 0.22);
+    }
+    .lecture-modal-close {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      z-index: 5;
+      width: 40px;
+      height: 40px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: 0;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.96);
+      box-shadow: 0 5px 16px rgba(0, 0, 0, 0.10);
+      padding: 0;
+      opacity: 1;
+      background-image: none;
+    }
+    .lecture-modal-close::before {
+      content: "×";
+      color: #a66a4e;
+      font-family: Arial, "Noto Sans TC", sans-serif;
+      font-size: 34px;
+      font-weight: 400;
+      line-height: 36px;
+    }
+    .lecture-modal-close::after {
+      content: "";
+    }
+    .lecture-modal-header {
+      position: relative;
+      padding: 28px 28px 18px;
+      border: 0;
+    }
+    .lecture-modal-kicker {
+      color: #bc7a58;
+      font-size: 0.74rem;
+      font-weight: 800;
+      letter-spacing: 0.25em;
+      margin-bottom: 7px;
+    }
+    .lecture-modal-title {
+      color: #48484b;
+      font-family: Georgia, "Noto Serif TC", serif;
+      font-size: clamp(2rem, 8vw, 3.2rem);
+      letter-spacing: 0.08em;
+      line-height: 1.05;
+      margin: 0;
+    }
+    .lecture-slogan {
+      color: #7c817f;
+      border-left: 3px solid #de9a73;
+      padding-left: 12px;
+      margin: 18px 28px 8px;
+      font-size: 0.92rem;
+      line-height: 1.8;
+    }
+    .lecture-schedule {
+      padding: 8px 28px 26px;
+    }
+    .lecture-session {
+      display: grid;
+      grid-template-columns: 92px 1fr;
+      gap: 14px;
+      align-items: center;
+      padding: 13px 0;
+      border-bottom: 1px solid #e8e5df;
+    }
+    .lecture-session:last-child { border-bottom: 0; }
+    .lecture-date {
+      color: #9b9d9b;
+      font-family: Georgia, "Noto Serif TC", serif;
+      font-size: 1.55rem;
+      line-height: 1;
+    }
+    .lecture-topic {
+      color: #45474a;
+      font-family: Georgia, "Noto Serif TC", serif;
+      font-size: 1.08rem;
+      font-weight: 700;
+      line-height: 1.45;
+    }
+    .lecture-speaker {
+      color: #777d7b;
+      font-size: 0.82rem;
+      margin-top: 3px;
+    }
+    @media (max-width: 576px) {
+      .life-lecture-banner { min-height: 132px; }
+      .lecture-banner-inner { min-height: 132px; padding: 18px 20px; }
+      .lecture-banner-copy { max-width: 240px; }
+      .lecture-banner-arrow { width: 38px; height: 38px; }
+      .lecture-modal-header { padding: 24px 20px 14px; }
+      .lecture-slogan { margin-left: 20px; margin-right: 20px; }
+      .lecture-schedule { padding: 8px 20px 22px; }
+      .lecture-session { grid-template-columns: 74px 1fr; gap: 10px; }
+      .lecture-date { font-size: 1.25rem; }
+    }
   </style>
 </head>
 <body>
@@ -205,13 +399,72 @@
     <hr class="text-muted opacity-25 mb-4">
     
     <!-- 分類按鈕列 -->
-    <div class="d-flex gap-2 mb-5 overflow-x-auto py-2 ps-2" id="category-filter">
+    <div class="d-flex gap-2 mb-3 overflow-x-auto py-2 ps-2" id="category-filter">
       <button class="btn btn-dark rounded-pill px-4 py-2 fw-semibold shadow-sm active-cat" data-category="全部">全部</button>
     </div>
+
+    <button type="button" id="lifeLectureBanner" class="life-lecture-banner p-0 border-0" aria-label="開啟十二月人生講座介紹">
+      <span class="lecture-banner-inner">
+        <span>
+          <span class="lecture-kicker d-block">DECEMBER SERIES</span>
+          <span class="lecture-banner-title d-block">人生講座</span>
+          <span class="lecture-banner-copy d-block">分享人生智慧．感受溫暖陪伴</span>
+        </span>
+        <span class="lecture-banner-arrow" aria-hidden="true">
+          <i class="bi bi-arrow-up-right"></i>
+        </span>
+      </span>
+    </button>
 
     <!-- 活動卡片容器 -->
     <div class="row g-4" id="event-container"></div>
 
+  </div>
+
+  <div class="modal fade" id="lifeLectureModal" tabindex="-1" aria-labelledby="lifeLectureModalTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered lecture-modal-dialog">
+      <div class="modal-content life-lecture-modal">
+        <button type="button" class="btn-close lecture-modal-close" data-bs-dismiss="modal" aria-label="關閉"></button>
+        <div class="lecture-modal-header">
+          <div class="lecture-modal-kicker">DECEMBER LIFE SERIES</div>
+          <h2 class="lecture-modal-title" id="lifeLectureModalTitle">人生講座</h2>
+        </div>
+        <p class="lecture-slogan">
+          在不斷變動的世界中，尋找不變的方向。<br>
+          每週日 10:00–12:00
+        </p>
+        <div class="lecture-schedule">
+          <div class="lecture-session">
+            <div class="lecture-date">12/06</div>
+            <div>
+              <div class="lecture-topic">人生不踩雷～風險管理</div>
+              <div class="lecture-speaker">講員：李美靜</div>
+            </div>
+          </div>
+          <div class="lecture-session">
+            <div class="lecture-date">12/13</div>
+            <div>
+              <div class="lecture-topic">AI浪潮來襲，如何持守己心</div>
+              <div class="lecture-speaker">講員：方柏婷</div>
+            </div>
+          </div>
+          <div class="lecture-session">
+            <div class="lecture-date">12/20</div>
+            <div>
+              <div class="lecture-topic">人生如夢</div>
+              <div class="lecture-speaker">講員：陳夢華</div>
+            </div>
+          </div>
+          <div class="lecture-session">
+            <div class="lecture-date">12/27</div>
+            <div>
+              <div class="lecture-topic">簡說腎臟保健</div>
+              <div class="lecture-speaker">講員：田春生</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
   </div>
 
   <!-- 後台活動編輯/新增彈出視窗 (Modal) -->
