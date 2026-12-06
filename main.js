@@ -371,10 +371,7 @@ eventForm.addEventListener("submit", async (e) => {
 
   try {
     const dVal = formDeadlineDate.value;
-    const dateObj = new Date(dVal);
-    const m = String(dateObj.getMonth() + 1).padStart(2, '0');
-    const d = String(dateObj.getDate()).padStart(2, '0');
-    const formattedDate = `${m}/${d}`;
+    const formattedDate = dVal.replace(/-/g, '/');
 
     const payload = {
       action: isEditingMode ? "edit" : "create",
