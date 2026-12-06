@@ -48,6 +48,9 @@ const formDeadlineDate = document.getElementById('formDeadlineDate');
 const formEventStart = document.getElementById('formEventStart');
 const formEventEnd = document.getElementById('formEventEnd');
 const formDisplayDate = document.getElementById('formDisplayDate');
+const linePostText = document.getElementById('linePostText');
+const parseLinePostBtn = document.getElementById('parseLinePostBtn');
+const linePostStatus = document.getElementById('linePostStatus');
 
 const dropImage = document.getElementById('drop_image');
 const fileImageInput = document.getElementById('file_image');
@@ -275,11 +278,153 @@ function fileToBase64(file) {
   });
 }
 
+function cleanLinePostText(value) {
+  return String(value)
+    .replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\uFE0F\u200D]/gu, "")
+    .replace(/[ \t]+/g, " ")
+    .trim();
+}
+
+function findLinePostDate(value) {
+  const match = value.match(/(?:(20\d{2})\s*[./年-]\s*)?(\d{1,2})\s*[\/月.-]\s*(\d{1,2})\s*日?/);
+  if (!match) return null;
+
+  const month = Number(match[2]);
+  const day = Number(match[3]);
+  let year = match[1] ? Number(match[1]) : currentYear;
+  let date = new Date(year, month - 1, day);
+  if (date.getMonth() !== month - 1 || date.getDate() !== day) return null;
+
+  if (!match[1] && date < today) {
+    year++;
+    date = new Date(year, month - 1, day);
+  }
+
+  return { date, match };
+}
+
+function extractLinePostUrls(value) {
+  return (value.match(/https?:\/\/[^\s<>"']+/gi) || [])
+    .map(url => url.replace(/[),.，。！？；;）】]+$/g, ""));
+}
+
+function findLinePostSignupUrl(lines) {
+  const links = [];
+  lines.forEach((line, index) => {
+    extractLinePostUrls(line).forEach(url => {
+      links.push({
+        url,
+        context: [lines[index - 1] || "", line, lines[index + 1] || ""].join(" ")
+      });
+    });
+  });
+
+  const formLink = links.find(link => /(?:forms\.gle|docs\.google\.com\/forms)/i.test(link.url));
+  if (formLink) return formLink.url;
+
+  const labeledLink = links.find(link =>
+    /報名/.test(link.context) &&
+    !/(名單|名冊|查詢|查看|察看)/.test(link.context)
+  );
+  return labeledLink ? labeledLink.url : "";
+}
+
+function parseLinePostIntoForm() {
+  const lines = linePostText.value.split(/\r?\n/).map(line => line.trim()).filter(Boolean);
+  if (lines.length === 0) {
+    linePostStatus.textContent = "請先貼上 LINE 活動文字。";
+    return;
+  }
+
+  const headingLine = lines.find(line => {
+    const cleaned = cleanLinePostText(line);
+    return cleaned &&
+      !/^https?:\/\//i.test(cleaned) &&
+      !/^(立即.*報名|報名.*|查看.*|察看.*|時間\s*[:：]|地點\s*[:：]|交通地圖\s*[:：])/.test(cleaned);
+  }) || "";
+  const cleanedHeading = cleanLinePostText(headingLine);
+  const titleDate = findLinePostDate(cleanedHeading);
+  const title = titleDate
+    ? cleanLinePostText(cleanedHeading.replace(titleDate.match[0], ""))
+        .replace(/^[：:|·•\-–—]+/, "")
+        .trim()
+    : cleanedHeading;
+
+  const dateSource = [headingLine].concat(
+    lines.filter(line => /日期|時間/.test(line))
+  ).find(line => findLinePostDate(cleanLinePostText(line)));
+  const eventDateInfo = dateSource
+    ? findLinePostDate(cleanLinePostText(dateSource))
+    : null;
+  const applied = [];
+
+  if (title) {
+    document.getElementById("formTitle").value = title;
+    applied.push("活動名稱");
+  }
+
+  if (eventDateInfo) {
+    const date = eventDateInfo.date;
+    const dateValue = [
+      date.getFullYear(),
+      String(date.getMonth() + 1).padStart(2, "0"),
+      String(date.getDate()).padStart(2, "0")
+    ].join("-");
+    const shortDate = `${String(date.getMonth() + 1).padStart(2, "0")}/${String(date.getDate()).padStart(2, "0")}`;
+    const dateWithWeekday = `${shortDate}（${weekDays[date.getDay()]}）`;
+
+    formDeadlineDate.value = dateValue;
+    formEventStart.value = dateValue;
+
+    const timeLine = lines.find(line => /時間\s*[:：]/.test(line));
+    const timeText = timeLine
+      ? cleanLinePostText(timeLine.replace(/^.*?時間\s*[:：]\s*/, ""))
+      : "";
+    formDisplayDate.value = timeText
+      ? (findLinePostDate(timeText) ? timeText : `${dateWithWeekday} ${timeText}`)
+      : dateWithWeekday;
+    applied.push("活動日期（報名截止日先設為活動日）");
+  }
+
+  const categoryRules = [
+    [/青年/, "青年聚會"],
+    [/社區|親子|家庭/, "社區活動"],
+    [/門徒|訓練/, "門徒訓練"],
+    [/特會|營會|講座/, "特別特會"]
+  ];
+  const category = categoryRules.find(rule => rule[0].test(linePostText.value));
+  if (category) {
+    document.getElementById("formCategory").value = category[1];
+    applied.push("活動分類");
+  }
+
+  const signupUrl = findLinePostSignupUrl(lines);
+  if (signupUrl) {
+    document.getElementById("formLink").value = signupUrl;
+    applied.push("報名連結");
+  }
+
+  const missing = [];
+  if (!title) missing.push("活動名稱");
+  if (!eventDateInfo) missing.push("活動日期");
+  if (!signupUrl) missing.push("報名連結");
+
+  linePostStatus.textContent = applied.length
+    ? `已帶入${applied.join("、")}。${missing.length ? `仍需手動確認：${missing.join("、")}。` : ""}`
+    : `未辨識到可帶入的欄位，請手動填寫。`;
+}
+
+parseLinePostBtn.addEventListener("click", parseLinePostIntoForm);
+linePostText.addEventListener("paste", () => {
+  window.setTimeout(parseLinePostIntoForm, 0);
+});
+
 function openAddModal() {
   isEditingMode = false;
   modalTitle.textContent = "發布新活動";
   submitBtn.textContent = "發布並同步至雲端";
   eventForm.reset();
+  linePostStatus.textContent = "";
   uploadedImageFile = null;
   imagePreview.src = "";
   imagePreview.style.display = "none";
@@ -303,6 +448,7 @@ function startEdit(item) {
   submitBtn.textContent = "儲存修改並更新雲端";
   uploadedImageFile = null;
   eventForm.reset();
+  linePostStatus.textContent = "";
 
   document.getElementById("editRowIndex").value = item._rowIndex || "";
   document.getElementById("editOldTitle").value = item.title || "";

@@ -481,6 +481,15 @@
             <input type="hidden" id="editOldTitle" value="">
             <input type="hidden" id="existingImageUrl" value="">
 
+            <div class="mb-4 p-3 bg-light rounded-3 border">
+              <label for="linePostText" class="form-label fw-semibold small text-muted">LINE 活動文字（選填）</label>
+              <textarea id="linePostText" class="form-control rounded-3 mb-2" rows="5" placeholder="貼上 LINE 群組中的活動文字，系統會嘗試帶入活動名稱、日期、分類與報名連結"></textarea>
+              <div class="d-flex flex-wrap align-items-center gap-2">
+                <button type="button" class="btn btn-outline-dark btn-sm" id="parseLinePostBtn">重新判讀並帶入</button>
+                <span id="linePostStatus" class="small text-muted" role="status" aria-live="polite"></span>
+              </div>
+            </div>
+
             <div class="mb-3">
               <label class="form-label fw-semibold small text-muted">活動名稱 *</label>
               <input type="text" id="formTitle" class="form-control rounded-3" required>
